@@ -32,7 +32,6 @@
    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 */
-
 #include "blis.h"
 #include "test_libblis.h"
 
@@ -1998,6 +1997,28 @@ void libblis_test_op_driver
 		}
 	}
 
+	// SpacemiT K3 FP16-to-FP32 GEMM configuration.
+	// Datatype order: C, A, B, alpha, beta, computation.
+	//
+	// BLIS_HALF_PREC selects the FP16 computation path,
+	// while accumulation and output use FP32.
+	if ( op->opid == BLIS_GEMM &&
+     		mixed_precision      &&
+     		!mixed_domain        &&
+     		n_datatypes == 1     &&
+     		d_spec_str[0] == 'h' )
+	{
+    		// Discard automatically generated datatype combinations.
+    		for ( unsigned int i = 0; i < n_dt_combos; ++i )
+        	free( dc_str[i] );
+
+    		// Install the supported mixed-precision combination.
+    		dc_str[0] = ( char* ) malloc( sizeof( "shhssh" ) );
+    		strcpy( dc_str[0], "shhssh" );
+
+    		n_dt_combos = 1;
+	}
+
 	free( tmp );
 	free( idx );
 
@@ -3306,4 +3327,3 @@ char libblis_test_proj_dtchar_to_precchar( char dt_char )
 
 	return r_val;
 }
-

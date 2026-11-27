@@ -36,6 +36,11 @@
 #include "blis.h"
 #include "test_libblis.h"
 
+#include <math.h>
+
+#ifndef BLIS_TEST_GEMM_NUMERICAL_DIAGNOSTICS
+#define BLIS_TEST_GEMM_NUMERICAL_DIAGNOSTICS 0
+#endif
 
 // Static variables.
 static char*     op_str                    = "gemm";
@@ -316,6 +321,17 @@ void libblis_test_gemm_check
 {
 	num_t  dt_real = bli_obj_comp_prec( c ) | BLIS_REAL;
 	num_t  dt_comp = bli_obj_comp_prec( c ) | BLIS_COMPLEX;
+
+	// FP16 inputs with FP32 accumulation and output.
+	if ( bli_obj_dt( a ) == BLIS_HALF  &&
+     		bli_obj_dt( b ) == BLIS_HALF  &&
+     		bli_obj_dt( c ) == BLIS_FLOAT &&
+     		bli_obj_comp_prec( c ) == BLIS_HALF_PREC )
+	{
+    		dt_real = BLIS_DOUBLE;
+    		dt_comp = BLIS_DCOMPLEX;
+	}
+
 	num_t  dt;
 
 	dim_t  m       = bli_obj_length( c );
@@ -399,9 +415,38 @@ void libblis_test_gemm_check
 	bli_gemv( beta, &c2, &t, &BLIS_ONE, &z );
 	if ( bli_obj_is_real( c ) ) bli_setiv( &BLIS_ZERO, &z );
 
-	bli_subv( &z, &v );
-	bli_normfv( &v, &norm );
-	bli_getsc( &norm, resid, &junk );
+	#if BLIS_TEST_GEMM_NUMERICAL_DIAGNOSTICS
+    	double norm_ref, norm_computed, junk_diag;
+
+    	// Compute the norms before modifying the result vector.
+    	bli_normfv( &z, &norm );
+    	bli_getsc( &norm, &norm_ref, &junk_diag );
+	
+    	bli_normfv( &v, &norm );
+    	bli_getsc( &norm, &norm_computed, &junk_diag );
+	#endif
+
+    	// Compute the original BLIS absolute residual.
+    	bli_subv( &z, &v );
+    	bli_normfv( &v, &norm );
+    	bli_getsc( &norm, resid, &junk );
+
+	#if BLIS_TEST_GEMM_NUMERICAL_DIAGNOSTICS
+    	// Compute the relative residual for diagnostic purposes.
+    	// Preserve the original BLIS acceptance criteria.
+    	double norm_relative;
+	
+    	if ( !isfinite( norm_ref ) || !isfinite( *resid ) )
+        	norm_relative = NAN;
+    	else if ( norm_ref > 0.0 )
+        	norm_relative = *resid / norm_ref;
+    	else
+        	norm_relative = ( *resid == 0.0 ? 0.0 : INFINITY );
+	
+    	fprintf( stdout,
+             	"%% ABS=%.9e REF=%.9e COMPUTED=%.9e REL=%.9e\n",
+             	*resid, norm_ref, norm_computed, norm_relative );
+	#endif
 
 	bli_obj_free( &t );
 	bli_obj_free( &v );
@@ -413,4 +458,3 @@ void libblis_test_gemm_check
 	bli_obj_free( &c2 );
 	bli_obj_free( &c0 );
 }
-
