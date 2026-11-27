@@ -52,13 +52,14 @@ char libblis_test_store_chars[ NUM_OPERAND_TYPES ][ MAX_STORE_VALS_PER_TYPE + 1 
 
 char libblis_test_param_chars[ NUM_PARAM_TYPES ][ MAX_PARAM_VALS_PER_TYPE + 1 ];
 
+char libblis_test_hp_chars[ 2 + 1 ] = "hy";
 char libblis_test_sp_chars[ 2 + 1 ] = "sc";
 char libblis_test_dp_chars[ 2 + 1 ] = "dz";
 
-char libblis_test_rd_chars[ 2 + 1 ] = "sd";
-char libblis_test_cd_chars[ 2 + 1 ] = "cz";
+char libblis_test_rd_chars[ 3 + 1 ] = "hsd";
+char libblis_test_cd_chars[ 3 + 1 ] = "ycz";
 
-char libblis_test_dt_chars[ 4 + 1 ] = "sdcz";
+char libblis_test_dt_chars[ 6 + 1 ] = "hsdycz";
 
 
 int main( int argc, char** argv )
@@ -929,9 +930,11 @@ void libblis_test_output_params_struct( FILE* os, test_params_t* params )
 	libblis_test_fprintf_c( os, "gemm sandbox                     \n" );
 	libblis_test_fprintf_c( os, "  enabled?                     %d\n", ( int )bli_info_get_enable_sandbox() );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "floating-point types           s       d       c       z \n" );
-	libblis_test_fprintf_c( os, "  sizes (bytes)          %7u %7u %7u %7u\n", sizeof(float),
+	libblis_test_fprintf_c( os, "floating-point types           h       s       d       y       c       z \n" );
+	libblis_test_fprintf_c( os, "  sizes (bytes)          %7u %7u %7u %7u %7u %7u\n", sizeof(_Float16),
+																			  sizeof(float),
 	                                                                          sizeof(double),
+																			  sizeof(hcomplex),
 	                                                                          sizeof(scomplex),
 	                                                                          sizeof(dcomplex) );
 	libblis_test_fprintf_c( os, "\n" );
@@ -998,184 +1001,245 @@ void libblis_test_output_params_struct( FILE* os, test_params_t* params )
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf_c( os, "--- BLIS default implementations ---\n" );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "level-3 implementations        s       d       c       z\n" );
-	libblis_test_fprintf_c( os, "  gemm                   %7s %7s %7s %7s\n",
-	                        bli_info_get_gemm_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "level-3 implementations        h       s       d       y       c       z\n" );
+	libblis_test_fprintf_c( os, "  gemm                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_gemm_impl_string( BLIS_HALF ),
+							bli_info_get_gemm_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_gemm_impl_string( BLIS_DOUBLE ),
+							bli_info_get_gemm_impl_string( BLIS_HCOMPLEX ),
 	                        bli_info_get_gemm_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_gemm_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  hemm                   %7s %7s %7s %7s\n",
+	libblis_test_fprintf_c( os, "  hemm                   %7s %7s %7s %7s %7s %7s\n",
+							bli_info_get_hemm_impl_string( BLIS_HALF ),
 	                        bli_info_get_hemm_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_hemm_impl_string( BLIS_DOUBLE ),
+							bli_info_get_hemm_impl_string( BLIS_HCOMPLEX ),
 	                        bli_info_get_hemm_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_hemm_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  herk                   %7s %7s %7s %7s\n",
-	                        bli_info_get_herk_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  herk                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_herk_impl_string( BLIS_HALF ),
+							bli_info_get_herk_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_herk_impl_string( BLIS_DOUBLE ),
+							bli_info_get_herk_impl_string( BLIS_HCOMPLEX ),
 	                        bli_info_get_herk_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_herk_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  her2k                  %7s %7s %7s %7s\n",
-	                        bli_info_get_her2k_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  her2k                  %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_her2k_impl_string( BLIS_HALF ),
+							bli_info_get_her2k_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_her2k_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_her2k_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_her2k_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_her2k_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_her2k_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  symm                   %7s %7s %7s %7s\n",
-	                        bli_info_get_symm_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  symm                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_symm_impl_string( BLIS_HALF ),
+							bli_info_get_symm_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_symm_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_symm_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_symm_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_symm_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_symm_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  syrk                   %7s %7s %7s %7s\n",
-	                        bli_info_get_syrk_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  syrk                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_syrk_impl_string( BLIS_HALF ),
+							bli_info_get_syrk_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_syrk_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_syrk_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_syrk_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_syrk_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_syrk_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  syr2k                  %7s %7s %7s %7s\n",
-	                        bli_info_get_syr2k_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  syr2k                  %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_syr2k_impl_string( BLIS_HALF ),
+							bli_info_get_syr2k_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_syr2k_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_syr2k_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_syr2k_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_syr2k_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_syr2k_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  trmm                   %7s %7s %7s %7s\n",
-	                        bli_info_get_trmm_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  trmm                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_trmm_impl_string( BLIS_HALF ),
+							bli_info_get_trmm_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_trmm_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_trmm_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_trmm_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_trmm_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_trmm_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  trmm3                  %7s %7s %7s %7s\n",
-	                        bli_info_get_trmm3_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  trmm3                  %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_trmm3_impl_string( BLIS_HALF ),
+							bli_info_get_trmm3_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_trmm3_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_trmm3_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_trmm3_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_trmm3_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_trmm3_impl_string( BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  trsm                   %7s %7s %7s %7s\n",
-	                        bli_info_get_trsm_impl_string( BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  trsm                   %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_trsm_impl_string( BLIS_HALF ),
+							bli_info_get_trsm_impl_string( BLIS_FLOAT ),
 	                        bli_info_get_trsm_impl_string( BLIS_DOUBLE ),
-	                        bli_info_get_trsm_impl_string( BLIS_SCOMPLEX ),
+	                        bli_info_get_trsm_impl_string( BLIS_HCOMPLEX ),
+							bli_info_get_trsm_impl_string( BLIS_SCOMPLEX ),
 	                        bli_info_get_trsm_impl_string( BLIS_DCOMPLEX ) );
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf_c( os, "\n" );
 
 	//bli_ind_disable_all();
-
+	bli_ind_oper_enable_only( BLIS_GEMM, BLIS_NAT, BLIS_HCOMPLEX );
 	bli_ind_oper_enable_only( BLIS_GEMM, BLIS_NAT, BLIS_SCOMPLEX );
 	bli_ind_oper_enable_only( BLIS_GEMM, BLIS_NAT, BLIS_DCOMPLEX );
 
 	libblis_test_fprintf_c( os, "--- BLIS native implementation info ---\n" );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "                                               c       z \n" );
-	libblis_test_fprintf_c( os, "complex implementation                   %7s %7s\n",
-	                        bli_ind_oper_get_avail_impl_string( BLIS_GEMM, BLIS_SCOMPLEX ),
+	libblis_test_fprintf_c( os, "                                               y       c       z \n" );
+	libblis_test_fprintf_c( os, "complex implementation                   %7s %7s %7s\n",
+	                        bli_ind_oper_get_avail_impl_string( BLIS_GEMM, BLIS_HCOMPLEX ),
+							bli_ind_oper_get_avail_impl_string( BLIS_GEMM, BLIS_SCOMPLEX ),
 	                        bli_ind_oper_get_avail_impl_string( BLIS_GEMM, BLIS_DCOMPLEX ) );
 	libblis_test_fprintf_c( os, "\n" );
 
 	// Query a native context.
 	cntx = ( cntx_t* )bli_gks_query_cntx();
 
-	libblis_test_fprintf_c( os, "level-3 blocksizes             s       d       c       z \n" );
-	libblis_test_fprintf_c( os, "  mc                     %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_MC, cntx ),
+	libblis_test_fprintf_c( os, "level-3 blocksizes             h       s       d       y       c       z \n" );
+	libblis_test_fprintf_c( os, "  mc                     %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_MC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_MC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_MC, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_MC, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_MC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_MC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_MC, cntx ) );
-	libblis_test_fprintf_c( os, "  kc                     %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_KC, cntx ),
+	libblis_test_fprintf_c( os, "  kc                     %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_KC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_KC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_KC, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_KC, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_KC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_KC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_KC, cntx ) );
-	libblis_test_fprintf_c( os, "  nc                     %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_NC, cntx ),
+	libblis_test_fprintf_c( os, "  nc                     %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_NC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_NC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_NC, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_NC, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_NC, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_NC, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_NC, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "  mc maximum             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_MC, cntx ),
+	libblis_test_fprintf_c( os, "  mc maximum             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HALF,     BLIS_MC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_MC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DOUBLE,   BLIS_MC, cntx ),
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_MC, cntx ),
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HCOMPLEX, BLIS_MC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_MC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DCOMPLEX, BLIS_MC, cntx ) );
-	libblis_test_fprintf_c( os, "  kc maximum             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_KC, cntx ),
+	libblis_test_fprintf_c( os, "  kc maximum             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HALF,     BLIS_KC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_KC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DOUBLE,   BLIS_KC, cntx ),
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_KC, cntx ),
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HCOMPLEX, BLIS_KC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_KC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DCOMPLEX, BLIS_KC, cntx ) );
-	libblis_test_fprintf_c( os, "  nc maximum             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_NC, cntx ),
+	libblis_test_fprintf_c( os, "  nc maximum             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HALF,     BLIS_NC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_NC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DOUBLE,   BLIS_NC, cntx ),
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_NC, cntx ),
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HCOMPLEX, BLIS_NC, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_NC, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DCOMPLEX, BLIS_NC, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "  mr                     %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_MR, cntx ),
+	libblis_test_fprintf_c( os, "  mr                     %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_MR, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_MR, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_MR, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_MR, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_MR, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_MR, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_MR, cntx ) );
-	libblis_test_fprintf_c( os, "  nr                     %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_NR, cntx ),
+	libblis_test_fprintf_c( os, "  nr                     %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_NR, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_NR, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_NR, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_NR, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_NR, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_NR, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_NR, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "  mr packdim             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_MR, cntx ),
+	libblis_test_fprintf_c( os, "  mr packdim             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HALF,     BLIS_MR, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_MR, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DOUBLE,   BLIS_MR, cntx ),
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_MR, cntx ),
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HCOMPLEX, BLIS_MR, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_MR, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DCOMPLEX, BLIS_MR, cntx ) );
-	libblis_test_fprintf_c( os, "  nr packdim             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_NR, cntx ),
+	libblis_test_fprintf_c( os, "  nr packdim             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HALF,     BLIS_NR, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_FLOAT,    BLIS_NR, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DOUBLE,   BLIS_NR, cntx ),
-	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_NR, cntx ),
+	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_HCOMPLEX, BLIS_NR, cntx ),
+							( int )bli_cntx_get_blksz_max_dt( BLIS_SCOMPLEX, BLIS_NR, cntx ),
 	                        ( int )bli_cntx_get_blksz_max_dt( BLIS_DCOMPLEX, BLIS_NR, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "micro-kernel types             s       d       c       z\n" );
-	libblis_test_fprintf_c( os, "  gemm                   %7s %7s %7s %7s\n",
-	                        bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "micro-kernel types              h      s       d       y       c       z\n" );
+	libblis_test_fprintf_c( os, "  gemm                   %7s %7s %7s %7s %7s %7s\n",
+	                       	bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_HALF ),
+							bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
 	                        bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_DOUBLE ),
+							bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_HCOMPLEX ),
 	                        bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
 	                        bli_info_get_gemm_ukr_impl_string( BLIS_NAT, BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  gemmtrsm_l             %7s %7s %7s %7s\n",
-	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  gemmtrsm_l             %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_HALF ),
+							bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
 	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_DOUBLE ),
-	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
+	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_HCOMPLEX ),
+							bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
 	                        bli_info_get_gemmtrsm_l_ukr_impl_string( BLIS_NAT, BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  gemmtrsm_u             %7s %7s %7s %7s\n",
-	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  gemmtrsm_u             %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_HALF ),
+							bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
 	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_DOUBLE ),
-	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
+	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_HCOMPLEX ),
+							bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
 	                        bli_info_get_gemmtrsm_u_ukr_impl_string( BLIS_NAT, BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  trsm_l                 %7s %7s %7s %7s\n",
-	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  trsm_l                 %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_HALF ),
+							bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
 	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_DOUBLE ),
-	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
+	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_HCOMPLEX ),
+							bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
 	                        bli_info_get_trsm_l_ukr_impl_string( BLIS_NAT, BLIS_DCOMPLEX ) );
-	libblis_test_fprintf_c( os, "  trsm_u                 %7s %7s %7s %7s\n",
-	                        bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
+	libblis_test_fprintf_c( os, "  trsm_u                 %7s %7s %7s %7s %7s %7s\n",
+	                        bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_HALF ),
+							bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_FLOAT ),
 	                        bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_DOUBLE ),
+							bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_HCOMPLEX ),
 	                        bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_SCOMPLEX ),
 	                        bli_info_get_trsm_u_ukr_impl_string( BLIS_NAT, BLIS_DCOMPLEX ) );
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "micro-kernel prefers rows?     s       d       c       z\n" );
-	libblis_test_fprintf_c( os, "  gemm                   %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMM_UKR, cntx ),
+	libblis_test_fprintf_c( os, "micro-kernel prefers rows?     h       s       d       y       c       z\n" );
+	libblis_test_fprintf_c( os, "  gemm                   %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HALF,     BLIS_GEMM_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMM_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DOUBLE,   BLIS_GEMM_UKR, cntx ),
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMM_UKR, cntx ),
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HCOMPLEX, BLIS_GEMM_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMM_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DCOMPLEX, BLIS_GEMM_UKR, cntx ) );
-	libblis_test_fprintf_c( os, "  gemmtrsm_l             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMMTRSM_L_UKR, cntx ),
+	libblis_test_fprintf_c( os, "  gemmtrsm_l             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HALF,     BLIS_GEMMTRSM_L_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMMTRSM_L_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DOUBLE,   BLIS_GEMMTRSM_L_UKR, cntx ),
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMMTRSM_L_UKR, cntx ),
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HCOMPLEX, BLIS_GEMMTRSM_L_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMMTRSM_L_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DCOMPLEX, BLIS_GEMMTRSM_L_UKR, cntx ) );
-	libblis_test_fprintf_c( os, "  gemmtrsm_u             %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMMTRSM_U_UKR, cntx ),
+	libblis_test_fprintf_c( os, "  gemmtrsm_u             %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HALF,     BLIS_GEMMTRSM_U_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_GEMMTRSM_U_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DOUBLE,   BLIS_GEMMTRSM_U_UKR, cntx ),
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMMTRSM_U_UKR, cntx ),
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HCOMPLEX, BLIS_GEMMTRSM_U_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_GEMMTRSM_U_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DCOMPLEX, BLIS_GEMMTRSM_U_UKR, cntx ) );
-	libblis_test_fprintf_c( os, "  trsm_l                 %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_TRSM_L_UKR, cntx ),
+	libblis_test_fprintf_c( os, "  trsm_l                 %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HALF,     BLIS_TRSM_L_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_TRSM_L_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DOUBLE,   BLIS_TRSM_L_UKR, cntx ),
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_TRSM_L_UKR, cntx ),
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HCOMPLEX, BLIS_TRSM_L_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_TRSM_L_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DCOMPLEX, BLIS_TRSM_L_UKR, cntx ) );
-	libblis_test_fprintf_c( os, "  trsm_u                 %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_TRSM_U_UKR, cntx ),
+	libblis_test_fprintf_c( os, "  trsm_u                 %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HALF,     BLIS_TRSM_U_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_FLOAT,    BLIS_TRSM_U_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DOUBLE,   BLIS_TRSM_U_UKR, cntx ),
-	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_TRSM_U_UKR, cntx ),
+	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_HCOMPLEX, BLIS_TRSM_U_UKR, cntx ),
+							( int )bli_cntx_ukr_prefers_rows_dt( BLIS_SCOMPLEX, BLIS_TRSM_U_UKR, cntx ),
 	                        ( int )bli_cntx_ukr_prefers_rows_dt( BLIS_DCOMPLEX, BLIS_TRSM_U_UKR, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf_c( os, "\n" );
@@ -1185,33 +1249,43 @@ void libblis_test_output_params_struct( FILE* os, test_params_t* params )
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf_c( os, "--- BLIS misc. other info ---\n" );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "level-2 cache blocksizes       s       d       c       z \n" );
-	libblis_test_fprintf_c( os, "  m dimension            %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_M2, cntx ),
+	libblis_test_fprintf_c( os, "level-2 cache blocksizes       h       s       d       y       c       z \n" );
+	libblis_test_fprintf_c( os, "  m dimension            %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_M2, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_M2, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_M2, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_M2, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_M2, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_M2, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_M2, cntx ) );
-	libblis_test_fprintf_c( os, "  n dimension            %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_N2, cntx ),
+	libblis_test_fprintf_c( os, "  n dimension            %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_N2, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_N2, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_N2, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_N2, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_N2, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_N2, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_N2, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
-	libblis_test_fprintf_c( os, "level-1f fusing factors        s       d       c       z \n" );
-	libblis_test_fprintf_c( os, "  axpyf                  %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_AF, cntx ),
+	libblis_test_fprintf_c( os, "level-1f fusing factors        h       s       d       y       c       z \n" );
+	libblis_test_fprintf_c( os, "  axpyf                  %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_AF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_AF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_AF, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_AF, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_AF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_AF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_AF, cntx ) );
-	libblis_test_fprintf_c( os, "  dotxf                  %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_DF, cntx ),
+	libblis_test_fprintf_c( os, "  dotxf                  %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_DF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_DF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_DF, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_DF, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_DF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_DF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_DF, cntx ) );
-	libblis_test_fprintf_c( os, "  dotxaxpyf              %7d %7d %7d %7d\n",
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_XF, cntx ),
+	libblis_test_fprintf_c( os, "  dotxaxpyf              %7d %7d %7d %7d %7d %7d\n",
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HALF,     BLIS_XF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_FLOAT,    BLIS_XF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DOUBLE,   BLIS_XF, cntx ),
-	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_XF, cntx ),
+	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_HCOMPLEX, BLIS_XF, cntx ),
+							( int )bli_cntx_get_blksz_def_dt( BLIS_SCOMPLEX, BLIS_XF, cntx ),
 	                        ( int )bli_cntx_get_blksz_def_dt( BLIS_DCOMPLEX, BLIS_XF, cntx ) );
 	libblis_test_fprintf_c( os, "\n" );
 	libblis_test_fprintf( os, "\n" );

@@ -46,7 +46,7 @@ THIS_CONFIG    := spacemit_k3
 # NOTE: The build system will append these variables with various
 # general-purpose/configuration-agnostic flags in common.mk. You
 # may specify additional flags here as needed.
-CMISCFLAGS_SPACEMIT := -march=rv64gcv_zba_zfh_xsmtvdotii
+CMISCFLAGS_SPACEMIT := -march=rv64gcv_zba_zbb_zfh_xsmtvdotii
 CMISCFLAGS_SPACEMIT_OTHER :=
 CPPROCFLAGS    :=
 CMISCFLAGS     := $(CMISCFLAGS_SPACEMIT) $(CMISCFLAGS_SPACEMIT_OTHER) \

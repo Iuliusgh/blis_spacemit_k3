@@ -72,7 +72,7 @@
 
 #define MAX_NUM_MSTORAGE             4
 #define MAX_NUM_VSTORAGE             5
-#define MAX_NUM_DATATYPES            4
+#define MAX_NUM_DATATYPES            6
 #define MAX_NUM_PARAMETERS           7
 #define MAX_NUM_DIMENSIONS           3
 #define MAX_NUM_OPERANDS             5

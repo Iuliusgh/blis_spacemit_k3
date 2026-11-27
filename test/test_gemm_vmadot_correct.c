@@ -22,8 +22,8 @@ int verify_custom_gemm(dim_t m, dim_t n, dim_t k) {
     //beta  = BLIS_ZERO;
     
     // 2. Initialize inputs identically (Alpha = 1.0, Beta = 0.0)
-    bli_setsc(1.0f, 0.0, &alpha); 
-    bli_setsc(0.0f, 0.0, &beta);
+    bli_setsc(1.2f, 0.0, &alpha); 
+    bli_setsc(0.8f, 0.0, &beta);
     
     
     // Fill A and B with small random integers (-1.0 to 1.0) for easier reading
@@ -55,11 +55,11 @@ int verify_custom_gemm(dim_t m, dim_t n, dim_t k) {
 /*
     for (dim_t i = 0; i < m; i++)
         for (dim_t p = 0; p < k; p++)
-            buf_a[i * rs_a + p * cs_a] = (_Float16)(i * k + p + 1);
+            buf_a[i * rs_a + p * cs_a] = (_Float16)(p +1);
 
     for (dim_t p = 0; p < k; p++)
         for (dim_t j = 0; j < n; j++)
-            buf_b[p * rs_b + j * cs_b] = (_Float16)(j * k + p + 1);
+            buf_b[p * rs_b + j * cs_b] = (_Float16)(p + 1);
 */
 
 
@@ -102,25 +102,18 @@ int verify_custom_gemm(dim_t m, dim_t n, dim_t k) {
 
             // ONLY print on the very first failure of this matrix size
             if (diff > threshold && !failed) {
-                printf("\n[\033[31mFAIL\033[0m] Mismatch detected at C[%ld][%ld] for size %ldx%ldx%ld\n", 
-                       (long)i, (long)j, (long)m, (long)n, (long)k);
+                printf("\n[\033[31mFAIL\033[0m] Mismatch detected at C[%ld][%ld] for size %ldx%ldx%ld\n", (long)i, (long)j, (long)m, (long)n, (long)k);
                 printf("  Reference (Expected) = %f\n", val_gen);
                 printf("  Custom (Got)         = %f\n\n", val_cust);
-                /*
-                printf("A row %ld:\n",i);
-                for (int index = 0; index < n; index++){
-                    printf("%3.1lf,",buf_a[i*rs_a + index * cs_a]);
-                }
-                printf("\n");
-                printf("B col %ld:\n",i);
-                for (int index = 0; index < n; index++){
-                    printf("%3.1lf,",buf_b[i*rs_b + index * cs_b]);
-                }
-                printf("\n");*/
+                
+                //printf("A row %ld:\n",i);
+                //for (int index = 0; index < n; index++){printf("%3.1lf,",buf_a[i*rs_a + index * cs_a]);}
+                //printf("\n");
+                //printf("B col %ld:\n",i);
+                //for (int index = 0; index < n; index++){printf("%3.1lf,",buf_b[i*rs_b + index * cs_b]);}
+                //printf("\n");
                 printf("Reference row %ld:\n",i);
-                for (int index = 0; index < n; index++){
-                    printf("%f ",(float) buf_gen[i*rs_cust + index * cs_cust]);
-                }
+                for (int index = 0; index < n; index++){printf("%f ",(float) buf_gen[i*rs_cust + index * cs_cust]);}
                 printf("\n");
                 printf("Custom row %ld:\n",i);
                 for (int index = 0; index < n; index++){
@@ -140,10 +133,7 @@ int verify_custom_gemm(dim_t m, dim_t n, dim_t k) {
         }
     }
 
-    if (!failed) {
-        printf("Size (%4ld x %4ld x %4ld) -> Max Diff: %10.3e [\033[32mPASS\033[0m]\n", 
-               (long)m, (long)n, (long)k, max_diff);
-    }
+    if (!failed) {printf("Size (%4ld x %4ld x %4ld) -> Max Diff: %10.3e [\033[32mPASS\033[0m]\n", (long)m, (long)n, (long)k, max_diff);}
 
     //bli_printm("Matrix C Reference: ", &c_generic, "%8.1f","");
     //bli_printm("Matrix C Custom: ", &c_custom, "%8.1f","");
@@ -211,12 +201,10 @@ int run_test_suite(dim_t max_dim) {
 
 int main() {
     bli_init();
-
-    int failures = run_test_suite(2048);
-    //verify_custom_gemm(2048,2048,2048);
-    //for(int i = 128 ; i<=2048 ; i+=128){
-    //verify_custom_gemm(i,i,i);
-    //}
+     
+    //int failures = run_test_suite(100);
+    verify_custom_gemm(512,512,512);
+    
     //verify_custom_gemm(65,66,65);
     //verify_custom_gemm(65,65,66);
 

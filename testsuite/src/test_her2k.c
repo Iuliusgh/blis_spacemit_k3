@@ -41,7 +41,9 @@
 static char*     op_str                    = "her2k";
 static char*     o_types                   = "mmm";  // a b c
 static char*     p_types                   = "uhh";  // uploc transa transb
-static thresh_t  thresh[BLIS_NUM_FP_TYPES] = { { 1e-04, 1e-05 },   // warn, pass for s
+static thresh_t  thresh[BLIS_NUM_FP_TYPES] = { { 1e-04, 1e-05 },   // warn, pass for h
+ 											   { 1e-04, 1e-05 },   // warn, pass for y
+ 											   { 1e-04, 1e-05 },   // warn, pass for s
                                                { 1e-04, 1e-05 },   // warn, pass for c
                                                { 1e-13, 1e-14 },   // warn, pass for d
                                                { 1e-13, 1e-14 } }; // warn, pass for z

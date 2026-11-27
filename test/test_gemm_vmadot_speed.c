@@ -3,12 +3,11 @@
 #include <math.h>
 #include "blis.h"
 
-
-
-int main() {
-    bli_init();
-
-    char * filename = "blis_performance_results_4_acc.csv";
+extern double contador_tiempo_empaquetado;
+extern double contador_tiempo_empaquetado_2;
+extern double contador_tiempo_kernel;
+void speed_benchmark(){
+    char * filename = "blis_performance_results_2X2_no_store.csv";
     FILE* csv_file = fopen(filename, "w");
     if (csv_file == NULL) {
         fprintf(stderr, "Error: Could not open file %s for writing.\n", filename);
@@ -79,7 +78,7 @@ int main() {
                 //fprintf(stdout, "%ld,%ld,%ld,%ld,%.6f,%.2f\n", 
                 //        m,(long)nc,(long)mc, (long)kc, elapsed_time, gflops);
 
-                fflush(stdout);
+                //fflush(stdout);
                 
                 // Force flush ensures that data isn't lost if the process hangs/crashes
                 fflush(csv_file);
@@ -95,6 +94,58 @@ int main() {
     fclose(csv_file);
     
 //}
+}
+void test(){
+    obj_t a, b, c; 
+    obj_t alpha, beta;
+    num_t dt = BLIS_FLOAT; // Using 32-bit float
+
+    bli_obj_create( dt, 1, 1, 0, 0, &alpha );
+	bli_obj_create( dt, 1, 1, 0, 0, &beta );
+
+    // 2. Initialize inputs identically (Alpha = 1.0, Beta = 0.0)
+    bli_setsc(1.0f, 0.0, &alpha); 
+    bli_setsc(0.0f, 0.0, &beta);
+    
+    
+    
+    FILE* csv_file = fopen("res.csv", "w");
+    fprintf(csv_file,"VPACK,REGULAR,GEMM,M,N,K\n");fflush(csv_file);
+    for(int j = 8 ; j<=2056 ; j+=64){
+        for(int i = 8 ; i<=2056 ; i+=64){
+            contador_tiempo_empaquetado=0.0;
+            contador_tiempo_empaquetado_2=0.0;
+            contador_tiempo_kernel=0.0;
+
+
+
+            // 1. Create BLIS objects
+            bli_obj_create(BLIS_HALF, i, j, 0, 0, &a);
+            bli_obj_create(BLIS_HALF, j, i, 0, 0, &b);
+            bli_obj_create(dt, i, i, 0, 0, &c);
+            bli_randm(&a);
+            bli_randm(&b);
+            bli_setm(&BLIS_ZERO, &c);
+
+            bli_obj_set_comp_prec( BLIS_HALF_PREC, &c);
+            bli_gemm(&alpha, &a, &b, &beta, &c);
+
+            bli_obj_free(&a); bli_obj_free(&b);bli_obj_free(&c);
+            
+
+            fprintf(csv_file,"%lf,%lf,%lf,%d,%d,%d\n",contador_tiempo_empaquetado_2, contador_tiempo_empaquetado, contador_tiempo_kernel,j,j,i);
+            fflush(csv_file);
+
+        }
+    }
+    bli_obj_free(&alpha); 
+    bli_obj_free(&beta);
+    fclose(csv_file);
+}
+int main() {
+    bli_init();
+
+    speed_benchmark();
     bli_finalize();
     return 0;
 }
