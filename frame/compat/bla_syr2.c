@@ -109,8 +109,12 @@ void PASTEF77(ch,blasname) \
 }
 
 #ifdef BLIS_ENABLE_BLAS
+GENTFUNC( _Float16, h, syr2, syr2 )
 GENTFUNC( float,    s, syr2, syr2 )
 GENTFUNC( double,   d, syr2, syr2 )
+#ifndef BLIS_DISABLE_YSYR2
+GENTFUNC( hcomplex, y, syr2, syr2 )
+#endif
 #ifndef BLIS_DISABLE_CSYR2
 GENTFUNC( scomplex, c, syr2, syr2 )
 #endif

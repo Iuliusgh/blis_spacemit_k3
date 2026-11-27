@@ -49,8 +49,12 @@ BLIS_EXPORT_BLAS void PASTEF77(ch,blasname) \
      );
 
 #ifdef BLIS_ENABLE_BLAS
+GENTPROT( _Float16, h, syr2 )
 GENTPROT( float,    s, syr2 )
 GENTPROT( double,   d, syr2 )
+#ifndef BLIS_DISABLE_YSYR2
+GENTPROT( hcomplex, y, syr2 )
+#endif
 #ifndef BLIS_DISABLE_CSYR2
 GENTPROT( scomplex, c, syr2 )
 #endif
